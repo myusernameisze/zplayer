@@ -1,0 +1,8 @@
+config.json
+.config.json.tmp
+*.AppImage
+.appimage-build/
+.screenshot-cfg/
+.zplayer/
+__pycache__/
+*.py[cod]

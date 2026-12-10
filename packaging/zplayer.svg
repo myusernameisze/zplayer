@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1e26"/>
+      <stop offset="100%" stop-color="#111116"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff8c2a"/>
+      <stop offset="100%" stop-color="#e8580c"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb347" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#e8580c" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer rounded squircle -->
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#bgGrad)"/>
+  <rect x="17.5" y="17.5" width="221" height="221" rx="50.5" fill="none" stroke="url(#ringGrad)" stroke-width="3"/>
+
+  <!-- Subtle film-strip perforations on left & right -->
+  <g fill="#ffffff" fill-opacity="0.12">
+    <rect x="34" y="54" width="14" height="18" rx="4"/>
+    <rect x="34" y="88" width="14" height="18" rx="4"/>
+    <rect x="34" y="122" width="14" height="18" rx="4"/>
+    <rect x="34" y="156" width="14" height="18" rx="4"/>
+    <rect x="34" y="190" width="14" height="14" rx="4"/>
+
+    <rect x="208" y="54" width="14" height="18" rx="4"/>
+    <rect x="208" y="88" width="14" height="18" rx="4"/>
+    <rect x="208" y="122" width="14" height="18" rx="4"/>
+    <rect x="208" y="156" width="14" height="18" rx="4"/>
+    <rect x="208" y="190" width="14" height="14" rx="4"/>
+  </g>
+
+  <!-- Library card frame glow -->
+  <rect x="64" y="56" width="128" height="144" rx="24" fill="#ffffff" fill-opacity="0.04" stroke="#ff8c2a" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- Play triangle -->
+  <path d="M 103 86 C 98 83 92 86.5 92 92.5 L 92 163.5 C 92 169.5 98 173 103 170 L 166 134.5 C 171 131.5 171 124.5 166 121.5 Z" fill="url(#accentGrad)"/>
+
+  <!-- Subtle library bar below play -->
+  <rect x="86" y="180" width="84" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="86" y="180" width="48" height="5" rx="2.5" fill="url(#accentGrad)"/>
+</svg>

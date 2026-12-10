@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=zPlayer
+Comment=Portable offline GTK4 video library and embedded libmpv player
+Exec=zplayer
+Icon=zplayer
+Categories=AudioVideo;Video;Player;
+Terminal=false
+StartupNotify=true
+StartupWMClass=local.zplayer.app
