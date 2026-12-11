@@ -21,6 +21,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "alang": "ita,it,jpn,ja,eng,en",
         "slang": "ita,it,eng,en",
         "sub_auto": "fuzzy",     # "fuzzy" | "exact" | "all" | "no"
+        "fsr_mode": "off",       # "off" | "balanced" | "sharp" | "soft"
         "extra_args": "",
     },
 }
@@ -29,6 +30,7 @@ VALID_SORT_BY = {"title", "added_desc", "duration_desc", "size_desc"}
 VALID_COLOR_SCHEMES = {"system", "dark", "light"}
 VALID_HWDEC = {"auto-safe", "auto", "vaapi", "nvdec", "no"}
 VALID_SUB_AUTO = {"fuzzy", "exact", "all", "no"}
+VALID_FSR_MODES = {"off", "balanced", "sharp", "soft"}
 
 
 def _merge_defaults(raw: Any) -> dict[str, Any]:
@@ -67,6 +69,8 @@ def _merge_defaults(raw: Any) -> dict[str, Any]:
             mpv_cfg["slang"] = raw_mpv["slang"]
         if raw_mpv.get("sub_auto") in VALID_SUB_AUTO:
             mpv_cfg["sub_auto"] = raw_mpv["sub_auto"]
+        if raw_mpv.get("fsr_mode") in VALID_FSR_MODES:
+            mpv_cfg["fsr_mode"] = raw_mpv["fsr_mode"]
         if isinstance(raw_mpv.get("extra_args"), str):
             mpv_cfg["extra_args"] = raw_mpv["extra_args"]
 

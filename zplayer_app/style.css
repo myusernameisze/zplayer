@@ -128,6 +128,19 @@ progressbar.hover-progress > trough > progress {
     background-color: rgba(255, 255, 255, 0.16);
 }
 
+.player-controls > box > menubutton.fsr-button > button {
+    font-size: 0.82em;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.player-controls > box > menubutton.fsr-button.fsr-active > button {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+}
+
 .player-time {
     color: rgba(255, 255, 255, 0.92);
     font-size: 0.9em;

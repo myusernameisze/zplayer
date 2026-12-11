@@ -13,6 +13,13 @@ from typing import Any, Callable
 
 from gi.repository import GLib
 
+SHADERS_DIR = Path(__file__).resolve().parent / "shaders"
+FSR_SHADER_FILES: dict[str, str] = {
+    "balanced": "fsr_balanced.glsl",
+    "sharp": "fsr_sharp.glsl",
+    "soft": "fsr_soft.glsl",
+}
+
 # --- Eventi libmpv ---
 MPV_EVENT_NONE = 0
 MPV_EVENT_START_FILE = 6
@@ -349,6 +356,7 @@ class LibMpvEngine:
         self._mpv_h: int | None = None
         self._render_ctx: int | None = None
         self._destroyed = False
+        self._fsr_mode: str = "off"
 
         self.on_frame_ready = on_frame_ready
         self.on_start_file = on_start_file
@@ -601,6 +609,8 @@ class LibMpvEngine:
         slang = str(mpv_cfg.get("slang", "")).strip()
         self._set_prop_str("slang", slang)
 
+        self.set_fsr_mode(str(mpv_cfg.get("fsr_mode", "off")))
+
         extra_args = str(mpv_cfg.get("extra_args", "")).strip()
         if extra_args:
             try:
@@ -749,3 +759,25 @@ class LibMpvEngine:
 
     def set_sid(self, track_id: int | str) -> None:
         self._set_prop_str("sid", str(track_id))
+
+    def get_fsr_mode(self) -> str:
+        return self._fsr_mode
+
+    def set_fsr_mode(self, mode: str) -> None:
+        if self._destroyed or self._mpv_h is None:
+            return
+        prev_mode = self._fsr_mode
+        norm_mode = str(mode or "off").strip().lower()
+        shader_name = FSR_SHADER_FILES.get(norm_mode)
+        shader_path = (SHADERS_DIR / shader_name) if shader_name else None
+        if shader_path is not None and shader_path.is_file():
+            self._set_prop_str("glsl-shaders", str(shader_path))
+            self._fsr_mode = norm_mode
+        else:
+            self._set_prop_str("glsl-shaders", "")
+            self._fsr_mode = "off"
+
+        if self._fsr_mode != prev_mode and self.get_pause():
+            pos = self.get_time_pos()
+            if pos is not None:
+                self.seek_absolute(pos, fast=False)

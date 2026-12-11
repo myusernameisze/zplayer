@@ -54,6 +54,13 @@ SUB_AUTO_OPTIONS: list[tuple[str, str]] = [
     ("no", "Disattivato"),
 ]
 
+FSR_OPTIONS: list[tuple[str, str]] = [
+    ("off", "Disattivato"),
+    ("balanced", "AMD FSR — Bilanciato"),
+    ("sharp", "AMD FSR — Nitido"),
+    ("soft", "AMD FSR — Morbido"),
+]
+
 THUMB_W = 280
 THUMB_H = 158
 HOVER_INTERVAL_MS = 480
@@ -472,6 +479,20 @@ class PreferencesDialog(Adw.PreferencesDialog):
         )
         mpv_group.add(self.sub_auto_row)
 
+        self.fsr_row = Adw.ComboRow(
+            title="Upscaling AMD FSR",
+            subtitle="EASU + RCAS per video a risoluzione inferiore alla finestra",
+        )
+        self.fsr_row.set_model(Gtk.StringList.new([label for _, label in FSR_OPTIONS]))
+        self.fsr_row.set_selected(
+            self._index_for_key(FSR_OPTIONS, mpv_cfg.get("fsr_mode", "off"))
+        )
+        self.fsr_row.connect(
+            "notify::selected",
+            lambda r, _: self._save_mpv("fsr_mode", FSR_OPTIONS[r.get_selected()][0]),
+        )
+        mpv_group.add(self.fsr_row)
+
         self.extra_row = Adw.EntryRow(title="Parametri extra mpv")
         self.extra_row.set_text(str(mpv_cfg.get("extra_args", "")))
         self.extra_row.connect("changed", lambda r: self._save_mpv("extra_args", r.get_text()))
@@ -743,8 +764,19 @@ class EmbeddedPlayerView(Gtk.Box):
         self.overlay.set_vexpand(True)
         self.append(self.overlay)
 
-        # Base OpenGL / GLES
+        # Base OpenGL / GLES (preferisce OpenGL desktop con fallback GL | GLES)
         self.gl_area = Gtk.GLArea()
+        allowed_apis = Gdk.GLAPI.GL | Gdk.GLAPI.GLES
+        display = Gdk.Display.get_default()
+        if display is not None:
+            try:
+                probe_ctx = display.create_gl_context()
+                probe_ctx.set_allowed_apis(Gdk.GLAPI.GL)
+                if probe_ctx.realize():
+                    allowed_apis = Gdk.GLAPI.GL
+            except GLib.Error:
+                pass
+        self.gl_area.set_allowed_apis(allowed_apis)
         self.gl_area.set_hexpand(True)
         self.gl_area.set_vexpand(True)
         self.gl_area.set_auto_render(False)
@@ -851,6 +883,24 @@ class EmbeddedPlayerView(Gtk.Box):
         spacer.set_hexpand(True)
         controls_row.append(spacer)
 
+        self.fsr_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.fsr_box.set_margin_top(4)
+        self.fsr_box.set_margin_bottom(4)
+        self.fsr_box.set_margin_start(4)
+        self.fsr_box.set_margin_end(4)
+        self.fsr_popover = Gtk.Popover(child=self.fsr_box)
+        self.fsr_popover.connect("notify::visible", self._on_fsr_popover_visible_changed)
+
+        self.fsr_btn = Gtk.MenuButton(
+            label="FSR",
+            tooltip_text="Upscaling AMD FSR (Disattivato)",
+            popover=self.fsr_popover,
+        )
+        self.fsr_btn.add_css_class("flat")
+        self.fsr_btn.add_css_class("fsr-button")
+        controls_row.append(self.fsr_btn)
+        self._sync_fsr_controls()
+
         self.audio_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         self.audio_box.set_margin_top(4)
         self.audio_box.set_margin_bottom(4)
@@ -930,6 +980,7 @@ class EmbeddedPlayerView(Gtk.Box):
     def apply_config(self, cfg: dict[str, Any]) -> None:
         self.engine.apply_user_config(cfg)
         self._sync_volume_controls()
+        self._sync_fsr_controls()
 
     def start_queue(self, queue: player.PlaybackQueue) -> None:
         self._queue = queue
@@ -939,6 +990,7 @@ class EmbeddedPlayerView(Gtk.Box):
         self._optimistic_until = 0.0
         self.engine.apply_user_config(self._window.cfg)
         self._sync_volume_controls()
+        self._sync_fsr_controls()
         self._update_queue_ui()
         self._reset_timeline_ui()
 
@@ -957,6 +1009,7 @@ class EmbeddedPlayerView(Gtk.Box):
         self._optimistic_until = 0.0
         self._stop_poll_timer()
         self._stop_hide_timer()
+        self.fsr_popover.popdown()
         self.audio_popover.popdown()
         self.sub_popover.popdown()
         self.engine.stop()
@@ -1344,6 +1397,32 @@ class EmbeddedPlayerView(Gtk.Box):
         self.sub_popover.popdown()
         self._refresh_tracks()
 
+    def _sync_fsr_controls(self) -> None:
+        cur_mode = self.engine.get_fsr_mode()
+        label_map = dict(FSR_OPTIONS)
+        if cur_mode != "off" and cur_mode in label_map:
+            self.fsr_btn.add_css_class("fsr-active")
+            self.fsr_btn.set_tooltip_text(f"Upscaling: {label_map[cur_mode]}")
+        else:
+            self.fsr_btn.remove_css_class("fsr-active")
+            self.fsr_btn.set_tooltip_text("Upscaling AMD FSR (Disattivato)")
+
+        self._clear_box(self.fsr_box)
+        for mode, label in FSR_OPTIONS:
+            btn = self._make_track_button(
+                label,
+                mode == cur_mode,
+                lambda _b, m=mode: self._select_fsr(m),
+            )
+            self.fsr_box.append(btn)
+
+    def _select_fsr(self, mode: str) -> None:
+        self._window.cfg["mpv"]["fsr_mode"] = mode
+        save_config(self._window.cfg, self._window.app_dir)
+        self.engine.set_fsr_mode(mode)
+        self._sync_fsr_controls()
+        self.fsr_popover.popdown()
+
     # --- Timer e auto-hide ---
     def _start_poll_timer(self) -> None:
         if self._poll_timer_id == 0:
@@ -1382,7 +1461,7 @@ class EmbeddedPlayerView(Gtk.Box):
             return False
         if self.seek_bar.is_dragging or self._pointer_in_controls:
             return False
-        if self.audio_popover.is_visible() or self.sub_popover.is_visible():
+        if self.fsr_popover.is_visible() or self.audio_popover.is_visible() or self.sub_popover.is_visible():
             return False
         return True
 
@@ -1431,9 +1510,19 @@ class EmbeddedPlayerView(Gtk.Box):
         else:
             self._schedule_hide()
 
+    def _on_fsr_popover_visible_changed(self, popover: Gtk.Popover, _pspec: Any) -> None:
+        if popover.is_visible():
+            self._sync_fsr_controls()
+            self._show_controls()
+        else:
+            self._schedule_hide()
+
     # --- Scorciatoie tastiera ---
     def handle_key_pressed(self, keyval: int, state: Gdk.ModifierType) -> bool:
         if keyval == Gdk.KEY_Escape:
+            if self.fsr_popover.is_visible():
+                self.fsr_popover.popdown()
+                return True
             if self.audio_popover.is_visible():
                 self.audio_popover.popdown()
                 return True

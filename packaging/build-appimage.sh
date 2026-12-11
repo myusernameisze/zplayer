@@ -19,7 +19,8 @@ cleanup
 mkdir -p "${APPDIR}/usr/bin" \
          "${APPDIR}/usr/libexec" \
          "${APPDIR}/usr/lib" \
-         "${APPDIR}/usr/share/zplayer/zplayer_app"
+         "${APPDIR}/usr/share/zplayer/zplayer_app" \
+         "${APPDIR}/usr/share/zplayer/zplayer_app/shaders"
 
 echo "[1/5] Downloading AppImage type2-runtime..."
 wget -q --show-progress -O "${RUNTIME_BIN}" "${RUNTIME_URL}"
@@ -45,6 +46,7 @@ cp "${PROJECT_DIR}/zplayer" "${APPDIR}/usr/share/zplayer/zplayer"
 chmod +x "${APPDIR}/usr/share/zplayer/zplayer"
 cp "${PROJECT_DIR}/zplayer_app/"*.py "${APPDIR}/usr/share/zplayer/zplayer_app/"
 cp "${PROJECT_DIR}/zplayer_app/style.css" "${APPDIR}/usr/share/zplayer/zplayer_app/style.css"
+cp "${PROJECT_DIR}/zplayer_app/shaders/"*.glsl "${APPDIR}/usr/share/zplayer/zplayer_app/shaders/"
 
 echo "[3/5] Bundling ffmpeg, ffprobe, libmpv.so.2, and shared library dependencies..."
 cp -L /usr/bin/ffmpeg "${APPDIR}/usr/libexec/ffmpeg"

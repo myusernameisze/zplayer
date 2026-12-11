@@ -29,8 +29,8 @@ A **self-contained, 100% offline, portable** GTK4 / Libadwaita video library bro
 | **Fast Incremental Indexer** | Scans recursive video files (`.mkv`, `.mp4`, `.m4v`, `.avi`, `.mov`, `.webm`, `.wmv`, `.flv`, `.mpg`, `.mpeg`, `.ts`, `.m2ts`), running `ffprobe` and `ffmpeg` only on new or modified files and pruning deleted ones. |
 | **Instant Filter & Sort** | Real-time filename/path search (`Ctrl+F`), automatic top-level subfolder dropdown, and natural sorting by **Title (A–Z)**, **Recently Added**, **Duration**, or **File Size**. |
 | **Playback Modes** | Click any card for single playback, **Play All** for an ordered queue of the currently filtered view (`1 / N` badge), or **Play Random** for an infinite shuffle deck with a `100`-entry back history. |
-| **Embedded `libmpv` Player** | Hardware-accelerated OpenGL/GLES rendering in `Gtk.GLArea` with auto-hiding top/bottom overlays (`2.5 s`), window dragging directly from the video surface, GSK-rendered `PlayerSeekBar` (zero `python3-gi-cairo` dependency), audio & subtitle track popovers, volume up to `130%`, and idle inhibition. |
-| **Essential Preferences** | Configure library folder, hover previews, scan-on-startup, GTK color scheme (`System` / `Dark` / `Light`), index rebuild, and `libmpv` options (`hwdec`, initial volume, `alang`, `slang`, `sub-auto`, `fullscreen`, and custom `mpv` flags). |
+| **Embedded `libmpv` Player** | Hardware-accelerated OpenGL/GLES rendering in `Gtk.GLArea` with auto-hiding top/bottom overlays (`2.5 s`), window dragging directly from the video surface, GSK-rendered `PlayerSeekBar` (zero `python3-gi-cairo` dependency), live **AMD FSR 1.0** upscaling selector (`Off` / `Balanced` / `Sharp` / `Soft`), audio & subtitle track popovers, volume up to `130%`, and idle inhibition. |
+| **Essential Preferences** | Configure library folder, hover previews, scan-on-startup, GTK color scheme (`System` / `Dark` / `Light`), index rebuild, and `libmpv` options (`hwdec`, initial volume, `alang`, `slang`, `sub-auto`, **AMD FSR 1.0** preset, `fullscreen`, and custom `mpv` flags). |
 
 ## Keyboard Shortcuts
 

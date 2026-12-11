@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 from pathlib import Path
 
 if "--version" in sys.argv[1:]:
-    print("zPlayer 1.0.0")
+    print("zPlayer 1.1.0")
     raise SystemExit(0)
 
 CODE_DIR = Path(__file__).resolve().parent
